@@ -139,6 +139,27 @@ def compute_pci_forcing(phases, forcing_freq, K, time):
 - K ~ 5.0: Critical coupling (AWS-2025 scenario threshold)
 - K > 10.0: **TRAP TRIGGERED** → System warns of miscalibration
 
+#######################################################################
+#######################################################################
+###                    Architecture Design Notes                    ###
+###           🛰️ Resonance Mitigation Strategy (6.36 Hz)            ###
+#######################################################################
+#######################################################################
+
+### 1. Dynamic K-Parameter Calibration (The Hardware Gap)
+The coupling strength **K** is the core variable governing the synchronization threshold. In the current **v0.11** suite, K requires manual calibration based on the specific damping ratio ($\gamma$) and the structural floor ($\pi/10$).
+
+* **Implementation Impasse:** Given the infinite variety of hardware configurations (bare metal, virtualized, cloud instances), a universal static value for K is mathematically impossible.
+* **Strategic Direction:** v0.11 provides the **Interface Trap Handler** to allow engineers to verify K-integrity. Future releases (v0.12) will aim for automated calibration derived from real-time hardware telemetry (latency and jitter). 
+* **Mandate:** Users should treat K as a dynamic "friction coefficient" that must be tuned to the specific environmental noise of their infrastructure.
+
+### 2. Resonance Mitigation (6.36 Hz Notch Filter)
+The OMEGA theory identifies the **6.36 Hz** frequency (ionospheric resonance) as the primary forcing vector for clock synchronization failures (PTP/NTP).
+
+* **Status in v0.11:** The Notch Filter is provided as a **mathematical specification** ($H(z)$ transfer function) but is NOT implemented as a compiled Python module.
+* **Rationale:** Applying a digital notch filter without precise alignment with the system's hardware sampling rate can induce destructive phase shifts. 
+* **Mitigation:** In this version, resilience is achieved through **$\phi$-diffusion (Lazarus Protocol)** and **Adaptive Damping**, which dissipate energy without the risks of uncalibrated frequency filtering.
+
 ---
 
 ## ⚡ Quick Start (SUITE v0.11)
@@ -220,8 +241,11 @@ python3 sre_operational_guide.py
 ```
 
 ---
-
-## 📚 Documentation
+####################################################################################################
+####################################################################################################
+##                                           📚 Documentation                                     ##
+####################################################################################################
+####################################################################################################
 
 <details>
 <summary><b>🏗️ Architecture Overview (v0.11)</b></summary>
@@ -761,9 +785,13 @@ We welcome contributions! Areas of interest:
 4. Semantic traps must document educational purpose
 
 ---
-## 🔬 Scientific Validation References ("Lighthouses")
-
-### Purpose and Philosophy
+####################################################################################################
+####################################################################################################
+##                       🔬 Scientific Validation References ("Lighthouses")                      ##
+####################################################################################################
+###                                    Purpose and Philosophy                                     ##
+####################################################################################################
+####################################################################################################
 
 The OMEGA Protocol presents **mathematical hypotheses and initial reference code** for preventing synchronization failures in distributed systems. While we provide the theoretical framework and implementation, **independent validation by recognized scientific authorities** is essential for establishing physical and operational truth.
 
@@ -824,9 +852,11 @@ Researchers at the listed institutions (or equivalent) interested in validation 
 ---
 
 ---
-
-## 🔄 Changelog
-
+####################################################################################################
+####################################################################################################
+##                                            🔄 Changelog                                        ##
+####################################################################################################
+####################################################################################################
 ### v0.11.0 (2026-01-09) - Current Release (PATCH)
 
 **Status:** Production-ready / Audit-validated (100% executable)
